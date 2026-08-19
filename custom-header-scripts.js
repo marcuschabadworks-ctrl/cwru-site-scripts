@@ -1,4 +1,4 @@
-<script>
+
 (function () {
   function init() {
     // 1. Define your list of target page IDs
@@ -225,9 +225,9 @@
     init();
   }
 })();
-</script>
 
-<script>
+
+
 if (document.location.href.indexOf('7291715') > -1) {
 
 const style = document.createElement('style');
@@ -275,9 +275,9 @@ style.innerHTML = `
 document.head.appendChild(style);
 
 }
-</script>
 
-<script>
+
+
 (function() {
     // 1. Define the list of IDs
     const targetIds = ['7291715', '7292023', '7292304', '7292422', '7298682'];
@@ -395,9 +395,9 @@ document.head.appendChild(style);
         document.head.appendChild(style);
     }
 })(); // <--- Added the missing call here
-</script>
 
-<script>
+
+
 if ( document.location.href.indexOf('7256156') > -1) {
 const style = document.createElement('style');
 style.innerHTML = `
@@ -520,9 +520,9 @@ display:none !important;
 
 `;
 document.head.appendChild(style);
-}</script>
+}
 
-<script>
+
 if (document.location.href.indexOf('7256156') > -1) {
   const style = document.createElement('style');
   style.innerHTML = `
@@ -564,9 +564,9 @@ if (document.location.href.indexOf('7256156') > -1) {
   `;
   document.head.appendChild(style);
 }
-</script>
 
-<script>
+
+
 (function () {
   function run() {
     if (location.href.indexOf('6915894') > -1 || location.href.indexOf('6915896') > -1) {
@@ -580,4 +580,4 @@ if (document.location.href.indexOf('7256156') > -1) {
     run();
   }
 })();
-</script>
+
