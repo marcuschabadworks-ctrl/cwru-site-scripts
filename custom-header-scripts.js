@@ -1,12 +1,11 @@
 if (document.location.href.indexOf('4970020') > -1) {
-
   function initPhoneRequired() {
     const phone = document.getElementById('phone');
     const form = document.getElementById('js-donate-form');
     if (!phone || !form) return false;
     if (form.dataset.phoneReq) return true; // already done
-    form.dataset.phoneReq = 'true';
 
+    form.dataset.phoneReq = 'true';
     phone.setAttribute('required', '');
     phone.setAttribute('aria-required', 'true');
 
@@ -33,16 +32,22 @@ if (document.location.href.indexOf('4970020') > -1) {
         phone.focus();
         return false;
       }
+
       wrapper.classList.remove('has-error');
     }
 
     const btn = form.querySelector('.js-donate-button');
-    if (btn) btn.addEventListener('click', check, true);
+    if (btn) {
+      btn.addEventListener('click', check, true);
+    }
     form.addEventListener('submit', check, true);
 
     phone.addEventListener('input', function () {
-      if (phone.value.trim()) wrapper.classList.remove('has-error');
+      if (phone.value.trim()) {
+        wrapper.classList.remove('has-error');
+      }
     });
+
     return true;
   }
 
@@ -60,12 +65,18 @@ if (document.location.href.indexOf('4970020') > -1) {
     const timer = setInterval(function () {
       const phone = document.getElementById('phone');
       const needsFix = phone && !phone.hasAttribute('required');
+
       if (needsFix) {
         const form = document.getElementById('js-donate-form');
-        if (form) delete form.dataset.phoneReq;
+        if (form) {
+          delete form.dataset.phoneReq;
+        }
         initPhoneRequired();
       }
-      if (++tries > 30) clearInterval(timer);
+
+      if (++tries > 30) {
+        clearInterval(timer);
+      }
     }, 500);
   }
 
@@ -75,7 +86,6 @@ if (document.location.href.indexOf('4970020') > -1) {
     startPhoneWatcher();
   }
 }
-
 
 (function () {
   function init() {
