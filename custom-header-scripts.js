@@ -1,3 +1,47 @@
+if (document.location.href.indexOf('4970020') > -1) {
+
+  function makePhoneRequired(phone) {
+    phone.required = true;
+    phone.setAttribute('aria-required', 'true');
+
+    // Add an asterisk to the label (once)
+    const label = document.querySelector('label[for="phone"]');
+    if (label && !label.textContent.includes('*')) {
+      label.textContent += ' *';
+    }
+
+    // Fallback in case the site's form ignores native validation
+    const form = phone.closest('form');
+    if (form && !form.dataset.phoneCheck) {
+      form.dataset.phoneCheck = 'true';
+      form.addEventListener('submit', function (e) {
+        if (!phone.value.trim()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          phone.focus();
+          phone.reportValidity && phone.reportValidity();
+        }
+      }, true); // capture phase, so it runs before the site's own handlers
+    }
+  }
+
+  // The form may render after page load, so wait for the field
+  const existing = document.getElementById('phone');
+  if (existing) {
+    makePhoneRequired(existing);
+  } else {
+    const observer = new MutationObserver(function () {
+      const phone = document.getElementById('phone');
+      if (phone) {
+        observer.disconnect();
+        makePhoneRequired(phone);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+}
+
 
 (function () {
   function init() {
