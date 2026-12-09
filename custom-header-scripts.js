@@ -1,20 +1,20 @@
-(function () {
-  function setup() {
+if (document.location.href.indexOf('4970020') > -1) {
+
+  function initPhoneRequired() {
     const phone = document.getElementById('phone');
     const form = document.getElementById('js-donate-form');
-    if (!phone || !form || form.dataset.phoneReq) return false;
+    if (!phone || !form) return false;
+    if (form.dataset.phoneReq) return true; // already done
     form.dataset.phoneReq = 'true';
 
     phone.setAttribute('required', '');
     phone.setAttribute('aria-required', 'true');
-    phone.classList.remove('error'); // clean up the bad class
 
     const label = document.querySelector('label[for="phone"]');
     if (label && !label.querySelector('.req')) {
       label.insertAdjacentHTML('beforeend', '<span class="req">*</span>');
     }
 
-    // Same error message markup the other fields use
     const wrapper = phone.closest('.field-wrapper');
     let err = wrapper.querySelector('div.error');
     if (!err) {
@@ -28,7 +28,7 @@
       if (!phone.value.trim()) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        wrapper.classList.add('has-error'); // wrapper only, never the input
+        wrapper.classList.add('has-error');
         phone.scrollIntoView({ behavior: 'smooth', block: 'center' });
         phone.focus();
         return false;
@@ -46,13 +46,35 @@
     return true;
   }
 
-  if (!setup()) {
+  function startPhoneWatcher() {
+    if (initPhoneRequired()) return;
+
+    // Watch for the form appearing or being re-rendered
     const obs = new MutationObserver(function () {
-      if (setup()) obs.disconnect();
+      initPhoneRequired();
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+
+    // Fallback: keep checking for up to 15 seconds
+    let tries = 0;
+    const timer = setInterval(function () {
+      const phone = document.getElementById('phone');
+      const needsFix = phone && !phone.hasAttribute('required');
+      if (needsFix) {
+        const form = document.getElementById('js-donate-form');
+        if (form) delete form.dataset.phoneReq;
+        initPhoneRequired();
+      }
+      if (++tries > 30) clearInterval(timer);
+    }, 500);
   }
-})();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startPhoneWatcher);
+  } else {
+    startPhoneWatcher();
+  }
+}
 
 
 (function () {
