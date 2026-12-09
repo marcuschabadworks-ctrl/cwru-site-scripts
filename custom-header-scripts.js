@@ -1,38 +1,54 @@
 (function () {
-  function makePhoneRequired() {
+  function setup() {
     const phone = document.getElementById('phone');
-    if (!phone) return false;
+    const form = document.getElementById('js-donate-form');
+    if (!phone || !form || form.dataset.phoneReq) return false;
+    form.dataset.phoneReq = 'true';
 
-    // Same markup the other required fields use
     phone.setAttribute('required', '');
     phone.setAttribute('aria-required', 'true');
+    phone.classList.remove('error'); // clean up the bad class
 
     const label = document.querySelector('label[for="phone"]');
     if (label && !label.querySelector('.req')) {
       label.insertAdjacentHTML('beforeend', '<span class="req">*</span>');
     }
 
-    // Backup check in case the site's validator doesn't pick it up
-    const form = document.getElementById('js-donate-form');
-    if (form && !form.dataset.phoneCheck) {
-      form.dataset.phoneCheck = 'true';
-      form.addEventListener('submit', function (e) {
-        if (!phone.value.trim()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          phone.focus();
-          phone.classList.add('error');
-          phone.closest('.field-wrapper').classList.add('has-error');
-        }
-      }, true);
+    // Same error message markup the other fields use
+    const wrapper = phone.closest('.field-wrapper');
+    let err = wrapper.querySelector('div.error');
+    if (!err) {
+      err = document.createElement('div');
+      err.className = 'error';
+      err.textContent = 'This field is required.';
+      wrapper.appendChild(err);
     }
+
+    function check(e) {
+      if (!phone.value.trim()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        wrapper.classList.add('has-error'); // wrapper only, never the input
+        phone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        phone.focus();
+        return false;
+      }
+      wrapper.classList.remove('has-error');
+    }
+
+    const btn = form.querySelector('.js-donate-button');
+    if (btn) btn.addEventListener('click', check, true);
+    form.addEventListener('submit', check, true);
+
+    phone.addEventListener('input', function () {
+      if (phone.value.trim()) wrapper.classList.remove('has-error');
+    });
     return true;
   }
 
-  console.log('phone script running');
-  if (!makePhoneRequired()) {
+  if (!setup()) {
     const obs = new MutationObserver(function () {
-      if (makePhoneRequired()) obs.disconnect();
+      if (setup()) obs.disconnect();
     });
     obs.observe(document.body, { childList: true, subtree: true });
   }
