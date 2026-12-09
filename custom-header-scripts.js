@@ -1,17 +1,19 @@
-if (document.location.href.indexOf('4970020') > -1) {
+(function () {
+  function makePhoneRequired() {
+    const phone = document.getElementById('phone');
+    if (!phone) return false;
 
-  function makePhoneRequired(phone) {
-    phone.required = true;
+    // Same markup the other required fields use
+    phone.setAttribute('required', '');
     phone.setAttribute('aria-required', 'true');
 
-    // Add an asterisk to the label (once)
     const label = document.querySelector('label[for="phone"]');
-    if (label && !label.textContent.includes('*')) {
-      label.textContent += ' *';
+    if (label && !label.querySelector('.req')) {
+      label.insertAdjacentHTML('beforeend', '<span class="req">*</span>');
     }
 
-    // Fallback in case the site's form ignores native validation
-    const form = phone.closest('form');
+    // Backup check in case the site's validator doesn't pick it up
+    const form = document.getElementById('js-donate-form');
     if (form && !form.dataset.phoneCheck) {
       form.dataset.phoneCheck = 'true';
       form.addEventListener('submit', function (e) {
@@ -19,28 +21,22 @@ if (document.location.href.indexOf('4970020') > -1) {
           e.preventDefault();
           e.stopImmediatePropagation();
           phone.focus();
-          phone.reportValidity && phone.reportValidity();
+          phone.classList.add('error');
+          phone.closest('.field-wrapper').classList.add('has-error');
         }
-      }, true); // capture phase, so it runs before the site's own handlers
+      }, true);
     }
+    return true;
   }
 
-  // The form may render after page load, so wait for the field
-  const existing = document.getElementById('phone');
-  if (existing) {
-    makePhoneRequired(existing);
-  } else {
-    const observer = new MutationObserver(function () {
-      const phone = document.getElementById('phone');
-      if (phone) {
-        observer.disconnect();
-        makePhoneRequired(phone);
-      }
+  console.log('phone script running');
+  if (!makePhoneRequired()) {
+    const obs = new MutationObserver(function () {
+      if (makePhoneRequired()) obs.disconnect();
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    obs.observe(document.body, { childList: true, subtree: true });
   }
-
-}
+})();
 
 
 (function () {
